@@ -16,7 +16,7 @@ Community mini apps made with [SparkBuild](https://apps.apple.com/app/id68217683
 
 1. In SparkBuild, open your work → **Submit to Gallery** (作品详情 → 投稿到作品库).
 2. The app forks this repository to your GitHub account and opens a pull request that adds `apps/<your-login>/<name>/`.
-3. Automated checks comment on the pull request. A maintainer reviews it; once merged, the work appears on the gallery site.
+3. Automated checks run on the pull request (see the check's Summary for details). A maintainer reviews it; once merged, the work appears on the gallery site.
 
 Submitting an update while the pull request is open adds it to the same pull request.
 

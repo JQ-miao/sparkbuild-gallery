@@ -1,14 +1,14 @@
 name: Check submission
 
-# pull_request_target runs this trusted copy from the base branch, so a submission cannot change its own checks.
-# The submission is checked out only as data: nothing from it is installed or executed.
+# pull_request gives this run a read-only token and no secrets, so a submission cannot do harm here.
+# The checks come from the base branch; the submission is read as data and never executed.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened]
 
 permissions:
   contents: read
-  pull-requests: write
+  pull-requests: read
 
 concurrency:
   group: check-${{ github.event.pull_request.number }}
@@ -29,8 +29,6 @@ jobs:
       - name: Check out submission (data only)
         uses: actions/checkout@v4
         with:
-          repository: ${{ github.event.pull_request.head.repo.full_name }}
-          ref: ${{ github.event.pull_request.head.sha }}
           path: pr
           persist-credentials: false
 
@@ -52,15 +50,11 @@ jobs:
           AUTHOR: ${{ github.event.pull_request.user.login }}
           ASSOCIATION: ${{ github.event.pull_request.author_association }}
         run: |
+          result=0
           node base/scripts/check-submission.mjs --root=pr --changed=changed.tsv \
-            --author="$AUTHOR" --association="$ASSOCIATION" --report=report.md
-
-      - name: Post result
-        if: always() && hashFiles('report.md') != ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          PR: ${{ github.event.pull_request.number }}
-        run: |
-          gh pr comment "$PR" --repo "$REPO" --body-file report.md --edit-last --create-if-none \
-            || gh pr comment "$PR" --repo "$REPO" --body-file report.md
+            --author="$AUTHOR" --association="$ASSOCIATION" --report=report.md || result=$?
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          if [ "$result" -ne 0 ]; then
+            echo "::error title=Gallery check failed::Open this run's Summary for the list of problems."
+          fi
+          exit "$result"
