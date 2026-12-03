@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<!-- pocket:browser:start -->
+<meta charset="utf-8">
+<script src="pocket-runtime/bootstrap.js" charset="utf-8"></script>
+<!-- pocket:browser:end -->
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#100d0a">
+<title>吉他</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <h1>吉他</h1>
+      <span class="tuning">标准调音 · E A D G B E</span>
+    </div>
+    <button class="toggle" id="notesToggle" aria-pressed="false" type="button">
+      <i class="ico ico-music"></i>
+      <span>音名</span>
+    </button>
+  </header>
+
+  <main>
+    <div class="chords" id="chords"></div>
+    <div class="readout" id="readout"><b>点按品格</b><span class="sep">·</span><span>也可以滑动扫过琴弦</span></div>
+    <div class="fret-wrap">
+      <div class="labels" id="labels"></div>
+      <div class="scroll" id="scroll">
+        <div class="numbers" id="numbers"></div>
+        <div class="board" id="board"></div>
+      </div>
+    </div>
+  </main>
+
+  <div class="bottom">
+    <button class="btn primary" id="strumDown" type="button">↓ 下扫</button>
+    <button class="btn" id="strumUp" type="button">↑ 上扫</button>
+    <button class="btn ghost" id="stopBtn" type="button">静音</button>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

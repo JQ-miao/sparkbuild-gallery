@@ -1,0 +1,14 @@
+{
+  "format": "pocket.app",
+  "formatVersion": 2,
+  "name": "吉他",
+  "description": "可弹奏的民谣吉他：点按品格发声，选择和弦一键扫弦。",
+  "runtime": {
+    "entry": "index.html",
+    "sdkVersion": 2
+  },
+  "capabilities": {
+    "required": [],
+    "optional": []
+  }
+}

@@ -1,0 +1,11 @@
+{
+    "name": "吉他",
+    "summary": "可弹奏的民谣吉他：点按品格实时发声（物理弦合成，无需音频素材），划动可扫弦，内置常用和弦一键扫奏。",
+    "icon": {
+        "symbol": "music",
+        "gradientId": "#f0b45a",
+        "photoRelativePath": null,
+        "photoBase64": null
+    },
+    "exportedAtEpochMs": 1796293663816
+}

@@ -1,0 +1,28 @@
+{
+    "author": "JQ-miao",
+    "description": "可弹奏的民谣吉他：点按品格实时发声（物理弦合成，无需音频素材），划动可扫弦，内置常用和弦一键扫奏。",
+    "format": "sparkbuild.app",
+    "formatVersion": 1,
+    "generator": {
+        "name": "SparkBuild",
+        "version": "1.0.0"
+    },
+    "icon": {
+        "symbol": "music",
+        "color": "#f0b45a"
+    },
+    "license": "MIT",
+    "name": "吉他",
+    "nativeCapabilities": [
+        "haptics"
+    ],
+    "releaseID": "f38108ce-3594-432d-901b-9c621c18d2c3",
+    "runtime": {
+        "formatVersion": 2,
+        "sdkVersion": 2
+    },
+    "slug": "ji-ta",
+    "sourceRevision": "ef1949cad50a9e933d9f6255c3a9fb7b3d057963f151502e588f6c5b8b2df690",
+    "url": "https://jq-miao.github.io/ji-ta/",
+    "version": "1.0.0"
+}
