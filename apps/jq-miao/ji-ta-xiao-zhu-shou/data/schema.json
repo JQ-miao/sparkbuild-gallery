@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "entities": {
+    "Favorite": {
+      "label": "收藏的和弦",
+      "fields": {
+        "chordId": { "type": "string", "required": true, "label": "和弦 ID" },
+        "chordName": { "type": "string", "label": "和弦名称" }
+      }
+    }
+  }
+}

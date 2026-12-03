@@ -1,0 +1,21 @@
+{
+    "format": "pocket.app",
+    "formatVersion": 2,
+    "app": {
+        "name": "吉他小助手",
+        "description": "吉他练习工具箱：30 个常用和弦指法图与试听、六种调弦的标准音参考、带重音与细分的节拍器。"
+    },
+    "runtime": {
+        "entry": "index.html",
+        "sdkVersion": 2,
+        "allowsPageZoom": false
+    },
+    "data": {
+        "schema": "data/schema.json",
+        "version": 1
+    },
+    "capabilities": {
+        "required": [],
+        "optional": []
+    }
+}

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<!-- pocket:browser:start -->
+<meta charset="utf-8">
+<script src="pocket-runtime/bootstrap.js" charset="utf-8"></script>
+<!-- pocket:browser:end -->
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f0d0c">
+<title>吉他小助手</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="alternate icon" href="favicon.ico">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="app-header">
+  <div class="brand">
+    <span class="icon icon-lg icon-music" aria-hidden="true"></span>
+    <div>
+      <h1>吉他小助手</h1>
+      <p id="headerSub">和弦库 · 指法速查</p>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ============ 和弦 ============ -->
+  <section class="view active" id="view-chords">
+    <div class="search">
+      <span class="icon icon-search" aria-hidden="true"></span>
+      <input id="searchInput" type="search" inputmode="search" placeholder="搜索和弦，如 Am / C7" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="搜索和弦">
+    </div>
+    <div class="chips" id="catChips"></div>
+    <div class="chord-grid" id="chordGrid"></div>
+    <p class="empty" id="chordEmpty" hidden>没有找到和弦，换个关键词试试</p>
+    <p class="hint">点卡片看指法提示，点「试听」听声音</p>
+  </section>
+
+  <!-- ============ 调音 ============ -->
+  <section class="view" id="view-tuner">
+    <div class="section-head">
+      <h2>标准音参考</h2>
+      <p>点任意一根弦播放标准音，跟着听、慢慢拧弦钮，直到两个音完全贴住不晃。</p>
+    </div>
+    <div class="chips" id="tuningChips"></div>
+    <div class="strings" id="stringList"></div>
+    <p class="hint">建议戴一只耳机、音量调小，对音更清楚</p>
+  </section>
+
+  <!-- ============ 节拍器 ============ -->
+  <section class="view" id="view-metro">
+    <div class="metro-top">
+      <div class="bpm-display"><span id="bpmValue">90</span><small>BPM</small></div>
+      <div class="tempo-name" id="tempoName">中速</div>
+    </div>
+    <div class="beats" id="beatDots"></div>
+    <div class="bpm-controls">
+      <button class="step-btn" id="bpmDown" aria-label="减慢">−</button>
+      <input id="bpmSlider" type="range" min="40" max="220" step="1" value="90" aria-label="速度">
+      <button class="step-btn" id="bpmUp" aria-label="加快">+</button>
+    </div>
+    <div class="metro-controls">
+      <button class="round-btn" id="startBtn" aria-label="开始节拍"><span class="icon icon-play" id="startIcon"></span></button>
+      <button class="btn ghost" id="tapBtn" style="flex:0 0 auto; padding:0 20px;">测速</button>
+    </div>
+    <div class="setting">
+      <h3>拍号</h3>
+      <div class="chips" id="meterChips"></div>
+    </div>
+    <div class="setting">
+      <h3>细分</h3>
+      <div class="chips" id="subChips"></div>
+    </div>
+    <label class="switch-row">
+      <span>第一拍重音</span>
+      <input type="checkbox" id="accentToggle" checked>
+      <i aria-hidden="true"></i>
+    </label>
+  </section>
+
+</main>
+
+<nav class="tabbar" role="tablist">
+  <button class="tab active" data-tab="chords"><span class="icon icon-music"></span><span>和弦</span></button>
+  <button class="tab" data-tab="tuner"><span class="icon icon-volume"></span><span>调音</span></button>
+  <button class="tab" data-tab="metro"><span class="icon icon-clock"></span><span>节拍</span></button>
+</nav>
+
+<div class="sheet-backdrop" id="sheetBackdrop" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <button class="sheet-close" id="sheetClose" aria-label="关闭"><span class="icon icon-x"></span></button>
+    <div id="sheetBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="chords.js"></script>
+<script src="audio.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

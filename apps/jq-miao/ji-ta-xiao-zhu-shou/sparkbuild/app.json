@@ -1,0 +1,28 @@
+{
+    "author": "JQ-miao",
+    "description": "吉他练习工具箱：30 个常用和弦指法图与试听、六种调弦的标准音参考、带重音与细分的节拍器。",
+    "format": "sparkbuild.app",
+    "formatVersion": 1,
+    "generator": {
+        "name": "SparkBuild",
+        "version": "1.0.0"
+    },
+    "icon": {
+        "symbol": "music",
+        "color": "#f0a04b"
+    },
+    "license": "MIT",
+    "name": "吉他小助手",
+    "nativeCapabilities": [
+        "haptics"
+    ],
+    "releaseID": "ca0bbf81-ab00-43c1-8bdc-b415daa21e36",
+    "runtime": {
+        "formatVersion": 2,
+        "sdkVersion": 2
+    },
+    "slug": "ji-ta-xiao-zhu-shou",
+    "sourceRevision": "02a42f0fd29c0a43b4b531542847c1382a9750f5b9d2cea2b95df1c77b50ed1d",
+    "url": "https://jq-miao.github.io/ji-ta-xiao-zhu-shou/",
+    "version": "1.0.0"
+}
