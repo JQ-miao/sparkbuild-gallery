@@ -1,15 +1,17 @@
 {
-  "format": "pocket.app",
-  "formatVersion": 2,
-  "name": "计数器",
-  "description": "大数字计数器，支持步长切换、长按连续计数与历史快照记录。",
-  "runtime": {
-    "entry": "index.html",
-    "sdkVersion": 2
-  },
-  "capabilities": {
-    "required": [],
-    "optional": []
-  },
-  "allowsPageZoom": false
+    "format": "pocket.app",
+    "formatVersion": 2,
+    "runtime": {
+        "entry": "index.html",
+        "sdkVersion": 2
+    },
+    "capabilities": {
+        "required": [],
+        "optional": []
+    },
+    "allowsPageZoom": false,
+    "app": {
+        "name": "计数器",
+        "description": "大数字计数器，支持步长切换、长按连续计数与历史快照记录。"
+    }
 }

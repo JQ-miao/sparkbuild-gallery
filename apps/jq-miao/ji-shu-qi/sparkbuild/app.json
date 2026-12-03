@@ -8,8 +8,8 @@
         "version": "1.0.0"
     },
     "icon": {
-        "symbol": "hash",
-        "color": "#34d399"
+        "symbol": "house",
+        "color": "mint"
     },
     "license": "MIT",
     "name": "计数器",
