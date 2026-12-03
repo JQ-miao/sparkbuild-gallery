@@ -1,0 +1,191 @@
+{
+  "app" : {
+    "description" : "在变色钢琴中再增加几首内置乐曲",
+    "name" : "变色钢琴"
+  },
+  "constraints" : [
+
+  ],
+  "format" : "pocket.info",
+  "formatVersion" : 1,
+  "icon" : {
+    "color" : "pink",
+    "symbol" : "sparkles"
+  },
+  "introduction" : {
+    "features" : [
+      "八键彩虹钢琴，点按发出对应音阶并即时变色",
+      "琴键颜色持续缓慢流动",
+      "按键飞出圆形、三角形、正方形、长方形泡泡与花朵，可开关与选择形状",
+      "声音开关与按压动画",
+      "顶部舞台内音符自上而下落下，舞台中间有判定横线，音符到线时按下对应琴键判定完美/不错/漏掉",
+      "内置十六首乐曲：小星星、两只老虎、欢乐颂、小蜜蜂、玛丽小羊羔、划小船、伦敦铁桥、铃儿响叮当、扬基歌、摇篮曲、哆来咪、找朋友、数鸭子、粉刷匠、小燕子、春天在哪里",
+      "乐曲列表可随时切换并开始或停止，列表显示曲目总数与每首的 BPM、音符数",
+      "实时分数、连击提示与结束时成绩面板（再弹一次/换一首）",
+      "下落音符与泡泡、花朵特效同时生效",
+      "「自动」按钮：开启后自动按下到线音符（含琴键变色动画、音效与泡泡花朵），可随时关闭，手动停止演奏时一并关闭"
+    ],
+    "overview" : "在变色钢琴中再增加几首内置乐曲"
+  },
+  "memory" : {
+    "changes" : [
+      {
+        "details" : [
+
+        ],
+        "files" : [
+          "app.js",
+          "assets/lucide/circle.svg",
+          "assets/lucide/flower-2.svg",
+          "assets/lucide/rectangle-horizontal.svg",
+          "assets/lucide/shuffle.svg",
+          "assets/lucide/square.svg",
+          "assets/lucide/triangle.svg",
+          "assets/lucide/volume-2.svg",
+          "assets/lucide/volume-x.svg",
+          "index.html",
+          "pocket.json",
+          "styles.css"
+        ],
+        "sourceRevision" : "d812944465a61810e4966d7046ecbfa2b2398ac1733ea135b5dfea40ca9de6e1",
+        "summary" : "新做变色钢琴玩具：琴键会变色，按下去飞出四种形状的泡泡和彩色花朵。"
+      },
+      {
+        "details" : [
+
+        ],
+        "files" : [
+          "app.js",
+          "index.html",
+          "pocket.json",
+          "styles.css"
+        ],
+        "sourceRevision" : "d473ffa27f590288b9aa813fd3adff5eda376162cbb60527795e9578be404f19",
+        "summary" : "新增下落音符节奏玩法：舞台顶部音符下落、中间横线判定，内置五首乐曲并可计分连击。"
+      },
+      {
+        "details" : [
+
+        ],
+        "files" : [
+          "app.js",
+          "index.html",
+          "pocket.json",
+          "styles.css"
+        ],
+        "sourceRevision" : "53e4be62587baaad2cefddc70ab69cdbc7ca07f416703b51ef6d71f945a1b49d",
+        "summary" : "新增「自动」按钮：可让内置乐曲自动演奏并可随时关闭。"
+      },
+      {
+        "details" : [
+
+        ],
+        "files" : [
+          "app.js",
+          "index.html",
+          "pocket.json",
+          "styles.css"
+        ],
+        "sourceRevision" : "e6138d2a7a2e27c730dccabcca50ba4434bbefa32c33eb66a88f3da6d99f0780",
+        "summary" : "Updated source files."
+      },
+      {
+        "details" : [
+
+        ],
+        "files" : [
+          "app.js",
+          "pocket.json"
+        ],
+        "sourceRevision" : "879bf8cb0143d1c6812a63b0955dfa538f3b75ed88755d7a09989d84c93841eb",
+        "summary" : "乐曲库新增哆来咪、找朋友、数鸭子、粉刷匠、小燕子、春天在哪里六首简化编配曲目。"
+      }
+    ],
+    "files" : [
+      {
+        "path" : "app.js",
+        "role" : "Project source: app.js.",
+        "symbols" : [
+          "addFx",
+          "anonymous callback",
+          "applyNoteGeom",
+          "autoPlayTick",
+          "autoPressNote",
+          "bindGame",
+          "bindToggles",
+          "buildKeys",
+          "buildShapeChips",
+          "buildSongList",
+          "closeSheet",
+          "countNotes",
+          "event:animationend",
+          "event:click",
+          "event:keydown",
+          "event:orientationchange",
+          "event:pointerdown",
+          "finishSong",
+          "flowerMarkup",
+          "getCtx",
+          "getSong",
+          "hit",
+          "judgeTap",
+          "keyHue",
+          "laneGeom",
+          "makeNoteEl",
+          "measureLane",
+          "missNote",
+          "normalizeSeq",
+          "openSheet",
+          "playNote",
+          "rand",
+          "randInt",
+          "relayout",
+          "release",
+          "setAuto",
+          "setSong",
+          "showGrade",
+          "spawnBubble",
+          "spawnFlower",
+          "spawnFromKey",
+          "startSong",
+          "stopSong",
+          "syncSongRows",
+          "tailRemove",
+          "tick",
+          "updateHud"
+        ]
+      },
+      {
+        "path" : "index.html",
+        "role" : "Project source: index.html.",
+        "symbols" : [
+
+        ]
+      },
+      {
+        "path" : "pocket.json",
+        "role" : "Project metadata and runtime configuration.",
+        "symbols" : [
+
+        ]
+      },
+      {
+        "path" : "styles.css",
+        "role" : "Stylesheet: styles.",
+        "symbols" : [
+
+        ]
+      }
+    ],
+    "notes" : [
+      "乐曲数据在 app.js 的 SONGS 中，音高 0-7 对应 do 到高音 do，[音高, 拍数] 表示长音，新增乐曲照此格式追加即可",
+      "下落判定窗口 HIT_WINDOW=300ms，完美 100ms、不错 190ms；落线由 judgeY=58% 舞台高度决定",
+      "琴键更换随机颜色，因此下落音符用音名（do/re/mi）而非颜色对应",
+      "上次选择的乐曲记在 localStorage 的 piano.song 键，只保存偏好不保存成绩",
+      "自动弹奏由 state.auto 控制：启动时走 startSong，tick 里 autoPlayTick 在音符到达判定时间时按下琴键并复用 judgeTap(col, note) 精确判定；自动状态不入 localStorage"
+    ],
+    "overview" : "",
+    "sourceRevision" : "879bf8cb0143d1c6812a63b0955dfa538f3b75ed88755d7a09989d84c93841eb"
+  },
+  "sourceRevision" : "97c4186c95ff46659e17df2815a9a34fbed4d923bcc360eaa34ebf8d1d69e495"
+}

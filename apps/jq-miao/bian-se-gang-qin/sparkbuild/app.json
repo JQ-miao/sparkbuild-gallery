@@ -1,0 +1,28 @@
+{
+  "author" : "JQ-miao",
+  "description" : "在变色钢琴中再增加几首内置乐曲",
+  "format" : "sparkbuild.app",
+  "formatVersion" : 1,
+  "generator" : {
+    "name" : "SparkBuild",
+    "version" : "1.0.0"
+  },
+  "icon" : {
+    "color" : "pink",
+    "symbol" : "sparkles"
+  },
+  "license" : "MIT",
+  "name" : "变色钢琴",
+  "nativeCapabilities" : [
+
+  ],
+  "releaseID" : "590297CD-D951-4F44-9CCE-93DDC553B5B1",
+  "runtime" : {
+    "formatVersion" : 2,
+    "sdkVersion" : 2
+  },
+  "slug" : "bian-se-gang-qin",
+  "sourceRevision" : "879bf8cb0143d1c6812a63b0955dfa538f3b75ed88755d7a09989d84c93841eb",
+  "url" : "https://jq-miao.github.io/bian-se-gang-qin/",
+  "version" : "1.4.0"
+}
