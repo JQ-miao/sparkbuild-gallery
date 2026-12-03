@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "entities": {
+    "Snapshot": {
+      "fields": {
+        "value": { "type": "number", "required": true },
+        "step": { "type": "number", "default": 1 }
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+    "author": "JQ-miao",
+    "description": "大数字计数器：可切换步长（1/5/10/100）、长按连续计数、归零，并能把当前数值保存为历史快照随时恢复或删除。",
+    "format": "sparkbuild.app",
+    "formatVersion": 1,
+    "generator": {
+        "name": "SparkBuild",
+        "version": "1.0.0"
+    },
+    "icon": {
+        "symbol": "hash",
+        "color": "#34d399"
+    },
+    "license": "MIT",
+    "name": "计数器",
+    "nativeCapabilities": [
+        "haptics"
+    ],
+    "releaseID": "1c59a60c-da3a-48af-839e-cb24badaab87",
+    "runtime": {
+        "formatVersion": 2,
+        "sdkVersion": 2
+    },
+    "slug": "ji-shu-qi",
+    "sourceRevision": "c9c0b03a972c1f2492feba063f2663aa5238f910c798e061e77edebe700c5ce9",
+    "url": "https://sparkbuild2026.github.io/sparkbuild-gallery/apps/jq-miao/ji-shu-qi/",
+    "version": "1.0.0"
+}

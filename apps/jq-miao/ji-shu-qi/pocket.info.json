@@ -1,0 +1,11 @@
+{
+    "name": "计数器",
+    "summary": "大数字计数器：可切换步长（1/5/10/100）、长按连续计数、归零，并能把当前数值保存为历史快照随时恢复或删除。",
+    "icon": {
+        "symbol": "hash",
+        "gradientId": "#34d399",
+        "photoRelativePath": null,
+        "photoBase64": null
+    },
+    "exportedAtEpochMs": 1796294505326
+}

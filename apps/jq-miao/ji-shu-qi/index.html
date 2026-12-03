@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<!-- pocket:browser:start -->
+<meta charset="utf-8">
+<script src="pocket-runtime/bootstrap.js" charset="utf-8"></script>
+<!-- pocket:browser:end -->
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0a0c11" />
+<title>计数器</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <h1>计数器</h1>
+    </div>
+    <div class="step-pill">步长 <b id="stepPill">1</b></div>
+  </header>
+
+  <main>
+    <section class="stage">
+      <div class="value" id="value" aria-live="polite">0</div>
+      <p class="sub">长按 + / − 可连续计数</p>
+
+      <div class="controls">
+        <button id="dec" class="knob dec" aria-label="减少">−</button>
+        <button id="inc" class="knob inc" aria-label="增加">+</button>
+      </div>
+
+      <div class="steps" id="steps" role="group" aria-label="选择步长">
+        <button class="chip is-on" data-step="1">1</button>
+        <button class="chip" data-step="5">5</button>
+        <button class="chip" data-step="10">10</button>
+        <button class="chip" data-step="100">100</button>
+      </div>
+
+      <div class="actions">
+        <button id="reset" class="btn ghost">
+          <img src="assets/lucide/rotate-ccw.svg" alt="" />
+          <span>归零</span>
+        </button>
+        <button id="save" class="btn primary">
+          <img src="assets/lucide/bookmark.svg" alt="" />
+          <span>保存快照</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="history">
+      <div class="sec-head">
+        <h2>历史快照</h2>
+        <span class="count" id="count">0</span>
+      </div>
+      <ul class="list" id="list"></ul>
+      <p class="empty" id="empty">还没有快照。点「保存快照」记录当前数值，之后可以点它恢复。</p>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
