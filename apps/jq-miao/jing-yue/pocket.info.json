@@ -1,0 +1,26 @@
+{
+  "app" : {
+    "description" : "离线电子书阅读器，支持导入 EPUB/TXT/DOCX/Markdown/HTML、书签批注、端侧翻译、AI 伴读与自定义封面",
+    "icon" : {
+      "color" : "brown",
+      "symbol" : "book-open"
+    },
+    "name" : "静阅"
+  },
+  "constraints" : [
+
+  ],
+  "format" : "pocket.info",
+  "formatVersion" : 1,
+  "icon" : {
+    "color" : "brown",
+    "symbol" : "book-open"
+  },
+  "introduction" : {
+    "features" : [
+
+    ],
+    "overview" : "离线电子书阅读器，支持导入 EPUB/TXT/DOCX/Markdown/HTML、书签批注、端侧翻译、AI 伴读与自定义封面"
+  },
+  "sourceRevision" : "22d5abbc3c7c7894866c82b86cc1e2a8d68cd43467d76020e7cdb9fc1e3083e8"
+}

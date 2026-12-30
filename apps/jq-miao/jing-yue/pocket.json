@@ -1,0 +1,30 @@
+{
+  "format": "pocket.app",
+  "formatVersion": 2,
+  "app": {
+    "name": "静阅",
+    "description": "离线电子书阅读器，支持导入 EPUB/TXT/DOCX/Markdown/HTML、书签批注、端侧翻译、AI 伴读与自定义封面",
+    "icon": {
+      "symbol": "book-open",
+      "color": "brown"
+    }
+  },
+  "runtime": {
+    "entry": "index.html",
+    "sdkVersion": 2,
+    "allowsPageZoom": false
+  },
+  "data": {
+    "schema": "data/schema.json",
+    "version": 1
+  },
+  "capabilities": {
+    "required": [
+      "files"
+    ],
+    "optional": [
+      "ai",
+      "photos"
+    ]
+  }
+}

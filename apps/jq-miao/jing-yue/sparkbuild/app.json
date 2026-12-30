@@ -1,0 +1,34 @@
+{
+  "author" : "JQ-miao",
+  "category" : "learning",
+  "description" : "离线电子书阅读器，支持导入 EPUB/TXT/DOCX/Markdown/HTML、书签批注、端侧翻译、AI 伴读与自定义封面",
+  "format" : "sparkbuild.app",
+  "formatVersion" : 1,
+  "generator" : {
+    "name" : "SparkBuild",
+    "version" : "1.2.0"
+  },
+  "icon" : {
+    "color" : "brown",
+    "symbol" : "book-open"
+  },
+  "license" : "MIT",
+  "name" : "静阅",
+  "nativeCapabilities" : [
+    "ai",
+    "files",
+    "haptics",
+    "media",
+    "photos",
+    "translate"
+  ],
+  "releaseID" : "FD802716-E5CD-46AD-B4E6-E0BF94082891",
+  "runtime" : {
+    "formatVersion" : 2,
+    "sdkVersion" : 2
+  },
+  "slug" : "jing-yue",
+  "sourceRevision" : "130084b17121085773241122acc1b304e6681127a4646e8a1913466372a39d65",
+  "url" : "https://sparkbuild2026.github.io/sparkbuild-gallery/apps/jq-miao/jing-yue/",
+  "version" : "1.0.1"
+}

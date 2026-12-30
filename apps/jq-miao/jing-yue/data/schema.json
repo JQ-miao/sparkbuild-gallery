@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "entities": {
+    "Book": {
+      "fields": {
+        "title": { "type": "string", "required": true },
+        "author": { "type": "string", "default": "" },
+        "format": { "type": "string", "required": true },
+        "sampleKey": { "type": "string", "default": "" },
+        "fileMediaId": { "type": "mediaRef", "default": null },
+        "coverMediaId": { "type": "mediaRef", "default": null },
+        "coverTheme": { "type": "string", "default": "cinnabar" },
+        "totalChars": { "type": "number", "minimum": 0, "default": 0 },
+        "chapterCount": { "type": "number", "minimum": 0, "default": 0 },
+        "currentChapter": { "type": "number", "minimum": 0, "default": 0 },
+        "currentBlock": { "type": "number", "minimum": 0, "default": 0 },
+        "progress": { "type": "number", "minimum": 0, "default": 0 },
+        "status": { "type": "string", "default": "unread" },
+        "favorite": { "type": "boolean", "default": false },
+        "lastReadAt": { "type": "number", "minimum": 0, "default": 0 },
+        "tags": { "type": "stringArray", "default": [] }
+      },
+      "indexes": [
+        { "fields": ["lastReadAt"], "order": "desc" },
+        { "fields": ["status", "lastReadAt"], "order": "desc" }
+      ]
+    },
+    "Annotation": {
+      "fields": {
+        "bookId": { "type": "string", "required": true },
+        "bookTitle": { "type": "string", "default": "" },
+        "kind": { "type": "string", "required": true },
+        "chapterIndex": { "type": "number", "minimum": 0, "default": 0 },
+        "chapterTitle": { "type": "string", "default": "" },
+        "blockIndex": { "type": "number", "minimum": 0, "default": 0 },
+        "quote": { "type": "string", "default": "" },
+        "note": { "type": "string", "default": "" },
+        "color": { "type": "string", "default": "amber" }
+      },
+      "indexes": [
+        { "fields": ["bookId", "createdAt"], "order": "desc" },
+        { "fields": ["kind", "createdAt"], "order": "desc" }
+      ]
+    },
+    "ReadingLog": {
+      "fields": {
+        "dateKey": { "type": "string", "required": true },
+        "bookId": { "type": "string", "default": "" },
+        "minutes": { "type": "number", "minimum": 0, "default": 0 }
+      },
+      "indexes": [
+        { "fields": ["dateKey"], "order": "desc" }
+      ]
+    },
+    "AiNote": {
+      "fields": {
+        "bookId": { "type": "string", "required": true },
+        "chapterIndex": { "type": "number", "minimum": 0, "default": 0 },
+        "promptType": { "type": "string", "required": true },
+        "targetHash": { "type": "string", "default": "" },
+        "content": { "type": "string", "required": true }
+      },
+      "indexes": [
+        { "fields": ["bookId", "chapterIndex"], "order": "asc" }
+      ]
+    }
+  }
+}

@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="paper">
+<head>
+<!-- pocket:browser:start -->
+<meta charset="utf-8">
+<script src="pocket-runtime/bootstrap.js" charset="utf-8"></script>
+<!-- pocket:browser:end -->
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>静阅</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- ================= MAIN SHELL ================= -->
+    <main id="main-shell" class="main-shell">
+      <!-- TAB 1: LIBRARY (书架) -->
+      <section id="tab-library" class="tab-panel active" aria-label="书架">
+        <header class="ios-nav-header">
+          <div class="ios-nav-row">
+            <h1 class="large-title">书架</h1>
+            <div class="nav-actions">
+              <button type="button" class="nav-circle-btn" id="btn-shelf-view-toggle" aria-label="切换书架视图">
+                <span class="ic ic-list" id="shelf-view-icon"></span>
+              </button>
+              <button type="button" class="nav-circle-btn nav-add-btn" id="btn-import-book" aria-label="导入电子书">
+                <span class="ic ic-plus"></span>
+              </button>
+            </div>
+          </div>
+          <div class="ios-search-field">
+            <span class="ic ic-search ios-search-icon"></span>
+            <input type="search" id="shelf-search-input" class="ios-search-input" placeholder="搜索书名或作者" autocomplete="off">
+            <button type="button" class="ios-clear-btn hidden" id="btn-shelf-search-clear" aria-label="清空搜索">
+              <span class="ic ic-x"></span>
+            </button>
+          </div>
+        </header>
+
+        <div id="recovery-banner" class="ios-banner hidden" role="status">
+          <span class="ios-banner-text" id="recovery-banner-text"></span>
+          <button type="button" class="ios-text-btn accent" id="btn-recovery-retry">重试</button>
+        </div>
+
+        <div class="scroll-content" id="library-scroll">
+          <!-- Spotlight: Reading Now -->
+          <div id="continue-card-wrap" class="spotlight-section hidden"></div>
+
+          <!-- Section Header + Segmented Filter -->
+          <div class="shelf-controls-row">
+            <div class="ios-segmented" id="shelf-filters" role="tablist" aria-label="书籍筛选">
+              <button type="button" class="ios-seg-item active" data-filter="all">全部</button>
+              <button type="button" class="ios-seg-item" data-filter="reading">在读</button>
+              <button type="button" class="ios-seg-item" data-filter="finished">读完</button>
+              <button type="button" class="ios-seg-item" data-filter="favorite">收藏</button>
+            </div>
+          </div>
+
+          <div class="shelf-meta-line" id="library-summary"></div>
+
+          <!-- Bookshelf Container -->
+          <div id="bookshelf-container" class="bookshelf-grid"></div>
+
+          <!-- Quiet Empty State -->
+          <div id="shelf-empty" class="empty-state hidden">
+            <span class="empty-glyph"><span class="ic ic-book-open"></span></span>
+            <h2 class="empty-title">暂无书籍</h2>
+            <p class="empty-desc">轻点右上角「+」导入 EPUB、TXT、DOCX、Markdown 或 HTML，离线安静阅读。</p>
+            <button type="button" class="ios-filled-btn" id="btn-empty-import">导入电子书</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: NOTES (笔记) -->
+      <section id="tab-notes" class="tab-panel" aria-label="笔记">
+        <header class="ios-nav-header">
+          <div class="ios-nav-row">
+            <h1 class="large-title">笔记</h1>
+            <div class="nav-actions">
+              <button type="button" class="ios-text-btn" id="btn-export-notes">导出</button>
+            </div>
+          </div>
+          <div class="ios-search-field">
+            <span class="ic ic-search ios-search-icon"></span>
+            <input type="search" id="notes-search-input" class="ios-search-input" placeholder="搜索摘录与批注" autocomplete="off">
+          </div>
+          <div class="notes-filter-bar">
+            <div class="ios-segmented compact" id="notes-kind-filters">
+              <button type="button" class="ios-seg-item active" data-kind="all">全部</button>
+              <button type="button" class="ios-seg-item" data-kind="highlight">划线</button>
+              <button type="button" class="ios-seg-item" data-kind="bookmark">书签</button>
+            </div>
+            <select id="notes-book-select" class="ios-pill-select" aria-label="按书籍筛选">
+              <option value="all">全部书籍</option>
+            </select>
+          </div>
+        </header>
+
+        <div class="scroll-content" id="notes-scroll">
+          <div class="shelf-meta-line" id="notes-summary"></div>
+          <div id="notes-list" class="notes-list"></div>
+          <div id="notes-empty" class="empty-state hidden">
+            <span class="empty-glyph"><span class="ic ic-message-square-quote"></span></span>
+            <h2 class="empty-title">还没有书签或笔记</h2>
+            <p class="empty-desc">阅读时长按任意段落，或使用底部「选段」工具，即可划线、批注、端侧翻译或生成书摘卡片。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: STATS & SETTINGS (足迹) -->
+      <section id="tab-stats" class="tab-panel" aria-label="足迹">
+        <header class="ios-nav-header">
+          <div class="ios-nav-row">
+            <h1 class="large-title">足迹</h1>
+          </div>
+        </header>
+
+        <div class="scroll-content" id="stats-scroll">
+          <!-- Apple Books Style Daily Goal Card -->
+          <section class="goal-card">
+            <div class="goal-ring-wrap" aria-hidden="true">
+              <svg class="goal-ring-svg" viewBox="0 0 120 120">
+                <circle class="goal-ring-bg" cx="60" cy="60" r="50"></circle>
+                <circle class="goal-ring-fg" id="goal-ring-progress" cx="60" cy="60" r="50"></circle>
+              </svg>
+              <div class="goal-ring-center">
+                <div class="goal-today-num" id="stat-today-min">0</div>
+                <div class="goal-today-unit">今日分钟</div>
+              </div>
+            </div>
+            <div class="goal-details">
+              <div class="goal-headline" id="stat-goal-headline">今日阅读目标</div>
+              <div class="goal-subline" id="stat-goal-subline">距离 30 分钟目标还差 30 分钟</div>
+              <div class="goal-metrics-row">
+                <div class="goal-metric">
+                  <span class="goal-metric-val" id="stat-streak">0 天</span>
+                  <span class="goal-metric-lbl">连续阅读</span>
+                </div>
+                <div class="goal-divider"></div>
+                <div class="goal-metric">
+                  <span class="goal-metric-val" id="stat-total-time">0 分钟</span>
+                  <span class="goal-metric-lbl">累计时长</span>
+                </div>
+                <div class="goal-divider"></div>
+                <div class="goal-metric">
+                  <span class="goal-metric-val" id="stat-books-count">0 本</span>
+                  <span class="goal-metric-lbl">藏书</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 7-Day Activity Chart -->
+          <section class="ios-group-section">
+            <div class="ios-group-header">
+              <span>近 7 日阅读</span>
+              <span class="ios-group-header-sub" id="stat-week-total">0 分钟</span>
+            </div>
+            <div class="ios-group-card chart-card">
+              <div id="week-chart" class="week-chart" aria-label="近7日阅读时长"></div>
+              <div class="chart-footnote">
+                <span>每日目标</span>
+                <div class="goal-preset-pills" id="daily-goal-picker">
+                  <button type="button" class="mini-pill" data-goal="15">15分</button>
+                  <button type="button" class="mini-pill active" data-goal="30">30分</button>
+                  <button type="button" class="mini-pill" data-goal="60">60分</button>
+                  <button type="button" class="mini-pill" id="btn-custom-goal">自定义</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Inset Grouped: Reading Preferences -->
+          <section class="ios-group-section">
+            <div class="ios-group-header">
+              <span>阅读偏好</span>
+            </div>
+            <div class="ios-group-card">
+              <div class="ios-cell">
+                <span class="ios-cell-label">外观主题</span>
+                <div class="theme-dots" id="global-theme-picker">
+                  <button type="button" class="theme-dot theme-dot-paper" data-theme="paper" aria-label="原纸"></button>
+                  <button type="button" class="theme-dot theme-dot-ivory" data-theme="ivory" aria-label="纯净"></button>
+                  <button type="button" class="theme-dot theme-dot-sage" data-theme="sage" aria-label="青瓷"></button>
+                  <button type="button" class="theme-dot theme-dot-night" data-theme="night" aria-label="静夜"></button>
+                </div>
+              </div>
+              <div class="ios-cell">
+                <span class="ios-cell-label">翻页方式</span>
+                <div class="ios-segmented mini" id="global-mode-picker">
+                  <button type="button" class="ios-seg-item" data-mode="scroll">滚动</button>
+                  <button type="button" class="ios-seg-item" data-mode="paged">分页</button>
+                </div>
+              </div>
+              <div class="ios-cell">
+                <span class="ios-cell-label">阅读时屏幕常亮</span>
+                <button type="button" class="ios-switch" id="global-keepawake-toggle" role="switch" aria-checked="true">
+                  <span class="ios-switch-knob"></span>
+                </button>
+              </div>
+              <div class="ios-cell">
+                <span class="ios-cell-label">离线翻译语言</span>
+                <select id="global-translate-lang" class="ios-inline-select" aria-label="离线翻译目标语言">
+                  <option value="zh-Hans">简体中文</option>
+                  <option value="en">English</option>
+                  <option value="ja">日本語</option>
+                  <option value="ko">한국어</option>
+                  <option value="fr">Français</option>
+                  <option value="de">Deutsch</option>
+                </select>
+              </div>
+            </div>
+          </section>
+
+          <!-- Inset Grouped: Data & Backup -->
+          <section class="ios-group-section">
+            <div class="ios-group-header">
+              <span>数据与备份</span>
+              <span class="ios-group-header-sub" id="stat-notes-count">0 条笔记</span>
+            </div>
+            <div class="ios-group-card">
+              <button type="button" class="ios-cell clickable" id="btn-backup-markdown">
+                <span class="ios-cell-label">导出全部笔记（Markdown）</span>
+                <span class="ic ic-chevron-right ios-chevron"></span>
+              </button>
+              <button type="button" class="ios-cell clickable" id="btn-backup-json">
+                <span class="ios-cell-label">导出完整数据备份（JSON）</span>
+                <span class="ic ic-chevron-right ios-chevron"></span>
+              </button>
+              <button type="button" class="ios-cell clickable" id="btn-restore-samples">
+                <span class="ios-cell-label">恢复内置示例书</span>
+                <span class="ic ic-chevron-right ios-chevron"></span>
+              </button>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- FROSTED GLASS BOTTOM TAB BAR -->
+      <nav class="bottom-nav" aria-label="主导航">
+        <button type="button" class="nav-item active" data-tab="library">
+          <span class="ic ic-library-big"></span>
+          <span>书架</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="notes">
+          <span class="ic ic-bookmark"></span>
+          <span>笔记</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="stats">
+          <span class="ic ic-chart-column"></span>
+          <span>足迹</span>
+        </button>
+      </nav>
+    </main>
+
+    <!-- ================= IMMERSIVE READER VIEW ================= -->
+    <section id="reader-view" class="reader-view hidden" aria-label="阅读器">
+      <!-- Frosted Top Bar -->
+      <header class="reader-top-bar" id="reader-top-bar">
+        <button type="button" class="reader-back-btn" id="btn-reader-back" aria-label="返回书架">
+          <span class="ic ic-chevron-left"></span>
+          <span>书架</span>
+        </button>
+        <div class="reader-top-center">
+          <div class="reader-book-title" id="reader-book-title"></div>
+          <div class="reader-chapter-subtitle" id="reader-chapter-subtitle"></div>
+        </div>
+        <div class="reader-top-actions">
+          <button type="button" class="icon-btn" id="btn-reader-bookmark" aria-label="书签">
+            <span class="ic ic-bookmark-plus" id="reader-bookmark-icon"></span>
+          </button>
+          <button type="button" class="icon-btn" id="btn-reader-search" aria-label="全文搜索">
+            <span class="ic ic-search"></span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Floating Non-Shifting Select Mode Pill -->
+      <div id="reader-select-banner" class="floating-select-pill hidden">
+        <span>轻点任意段落以划线、翻译或 AI 解析</span>
+        <button type="button" class="pill-done-btn" id="btn-exit-select-mode">完成</button>
+      </div>
+
+      <!-- Reader Stage -->
+      <div id="reader-stage" class="reader-stage">
+        <!-- Scroll Surface -->
+        <div id="reader-scroll-surface" class="reader-scroll-surface">
+          <div id="reader-article" class="reader-article"></div>
+          <div id="reader-book-end" class="reader-book-end hidden">
+            <div class="chapter-ornament" aria-hidden="true"></div>
+            <p class="book-end-label">全书完</p>
+          </div>
+        </div>
+
+        <!-- Paged Surface -->
+        <div id="reader-paged-surface" class="reader-paged-surface hidden">
+          <div id="reader-paged-viewport" class="reader-paged-viewport">
+            <article id="reader-paged-track" class="reader-article reader-paged-track"></article>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ultra-Quiet Footer Status Line -->
+      <div class="reader-status-strip" id="reader-status-strip">
+        <span id="reader-status-left" class="status-left"></span>
+        <span id="reader-status-right" class="status-right"></span>
+      </div>
+
+      <!-- Apple Books Frosted Bottom Floating Dock -->
+      <footer class="reader-bottom-bar" id="reader-bottom-bar">
+        <div class="reader-dock-card">
+          <div class="progress-control-row">
+            <button type="button" class="scrubber-step-btn" id="btn-hud-prev-ch" aria-label="上一章">
+              <span class="ic ic-chevron-left"></span>
+            </button>
+            <input type="range" id="reader-progress-range" class="ios-slider" min="0" max="100" value="0" aria-label="章节进度">
+            <button type="button" class="scrubber-step-btn" id="btn-hud-next-ch" aria-label="下一章">
+              <span class="ic ic-chevron-right"></span>
+            </button>
+          </div>
+          <div class="reader-tool-row">
+            <button type="button" class="reader-tool-btn" id="btn-open-toc">
+              <span class="ic ic-list"></span>
+              <span>目录</span>
+            </button>
+            <button type="button" class="reader-tool-btn" id="btn-open-typography">
+              <span class="aa-glyph">Aa</span>
+              <span>排版</span>
+            </button>
+            <button type="button" class="reader-tool-btn" id="btn-toggle-select-mode">
+              <span class="ic ic-highlighter"></span>
+              <span>选段</span>
+            </button>
+            <button type="button" class="reader-tool-btn" id="btn-open-ai">
+              <span class="ic ic-sparkles"></span>
+              <span>AI 伴读</span>
+            </button>
+          </div>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ================= SHEETS & DRAWERS ================= -->
+    <div id="sheet-backdrop" class="sheet-backdrop hidden"></div>
+
+    <!-- 1. TOC Sheet (Clean Slide-over) -->
+    <aside id="sheet-toc" class="drawer-panel hidden" aria-label="目录">
+      <div class="sheet-header">
+        <h2 class="sheet-title">目录</h2>
+        <div class="sheet-header-actions">
+          <button type="button" class="ios-text-btn" id="btn-toc-reverse">倒序</button>
+          <button type="button" class="sheet-close-circle" data-close-sheet aria-label="关闭目录">
+            <span class="ic ic-x"></span>
+          </button>
+        </div>
+      </div>
+      <div class="toc-meta-bar" id="toc-meta-bar"></div>
+      <div class="drawer-scroll" id="toc-list"></div>
+    </aside>
+
+    <!-- 2. Apple Books Themes & Settings Sheet -->
+    <aside id="sheet-typography" class="bottom-sheet hidden" aria-label="主题与排版">
+      <div class="sheet-grabber" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 class="sheet-title">主题与排版</h2>
+        <button type="button" class="sheet-close-circle" data-close-sheet aria-label="关闭排版">
+          <span class="ic ic-x"></span>
+        </button>
+      </div>
+      <div class="sheet-body">
+        <!-- Font Size Row (Apple Books iconic A / A control) -->
+        <div class="ios-group-card compact-card">
+          <div class="font-size-bar">
+            <button type="button" class="font-step-btn small-a" id="btn-font-dec" aria-label="减小字号">A</button>
+            <div class="font-size-readout">
+              <span id="val-font-size">18</span><span class="unit-px">pt</span>
+            </div>
+            <button type="button" class="font-step-btn large-a" id="btn-font-inc" aria-label="增大字号">A</button>
+          </div>
+        </div>
+
+        <!-- Miniature Page Theme Cards -->
+        <div class="theme-preview-grid" id="reader-theme-picker">
+          <button type="button" class="theme-preview-card theme-card-paper" data-theme="paper">
+            <span class="theme-aa">Aa</span>
+            <span class="theme-name">原纸</span>
+          </button>
+          <button type="button" class="theme-preview-card theme-card-ivory" data-theme="ivory">
+            <span class="theme-aa">Aa</span>
+            <span class="theme-name">纯净</span>
+          </button>
+          <button type="button" class="theme-preview-card theme-card-sage" data-theme="sage">
+            <span class="theme-aa">Aa</span>
+            <span class="theme-name">青瓷</span>
+          </button>
+          <button type="button" class="theme-preview-card theme-card-night" data-theme="night">
+            <span class="theme-aa">Aa</span>
+            <span class="theme-name">静夜</span>
+          </button>
+        </div>
+
+        <!-- Grouped Typography Settings -->
+        <div class="ios-group-card">
+          <div class="ios-cell">
+            <span class="ios-cell-label">翻页方式</span>
+            <div class="ios-segmented mini" id="reader-mode-picker">
+              <button type="button" class="ios-seg-item" data-mode="scroll">滚动</button>
+              <button type="button" class="ios-seg-item" data-mode="paged">分页</button>
+            </div>
+          </div>
+          <div class="ios-cell">
+            <span class="ios-cell-label">字体</span>
+            <div class="ios-segmented mini" id="reader-font-picker">
+              <button type="button" class="ios-seg-item" data-font="serif">宋体</button>
+              <button type="button" class="ios-seg-item" data-font="sans">黑体</button>
+              <button type="button" class="ios-seg-item" data-font="kai">楷体</button>
+            </div>
+          </div>
+          <div class="ios-cell">
+            <span class="ios-cell-label">行距</span>
+            <div class="ios-stepper">
+              <button type="button" class="ios-stepper-btn" id="btn-lh-dec" aria-label="减小行距">−</button>
+              <span class="ios-stepper-val" id="val-line-height">1.8</span>
+              <button type="button" class="ios-stepper-btn" id="btn-lh-inc" aria-label="增大行距">+</button>
+            </div>
+          </div>
+          <div class="ios-cell">
+            <span class="ios-cell-label">页边距</span>
+            <div class="ios-segmented mini" id="reader-margin-picker">
+              <button type="button" class="ios-seg-item" data-margin="compact">窄</button>
+              <button type="button" class="ios-seg-item" data-margin="standard">适中</button>
+              <button type="button" class="ios-seg-item" data-margin="wide">宽</button>
+            </div>
+          </div>
+          <div class="ios-cell">
+            <span class="ios-cell-label">屏幕常亮</span>
+            <button type="button" class="ios-switch" id="reader-keepawake-toggle" role="switch" aria-checked="true">
+              <span class="ios-switch-knob"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 3. Paragraph Companion Sheet -->
+    <aside id="sheet-paragraph" class="bottom-sheet tall hidden" aria-label="段落精读">
+      <div class="sheet-grabber" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 class="sheet-title">段落精读</h2>
+        <button type="button" class="sheet-close-circle" data-close-sheet aria-label="关闭段落精读">
+          <span class="ic ic-x"></span>
+        </button>
+      </div>
+      <div class="sheet-body">
+        <blockquote id="para-quote-preview" class="para-quote-preview"></blockquote>
+
+        <div class="para-quick-bar">
+          <button type="button" class="para-action-tile" id="btn-para-bookmark">
+            <span class="ic ic-bookmark"></span>
+            <span id="para-bookmark-label">书签</span>
+          </button>
+          <button type="button" class="para-action-tile" id="btn-para-copy">
+            <span class="ic ic-copy"></span>
+            <span>复制</span>
+          </button>
+          <button type="button" class="para-action-tile" id="btn-para-card">
+            <span class="ic ic-share"></span>
+            <span>书摘卡</span>
+          </button>
+        </div>
+
+        <!-- Highlight & Note -->
+        <div class="ios-group-card padded-card">
+          <div class="card-top-row">
+            <span class="card-section-title">划线与批注</span>
+            <div class="color-swatches" id="para-color-picker">
+              <button type="button" class="hl-dot hl-dot-amber active" data-color="amber" aria-label="暖黄"></button>
+              <button type="button" class="hl-dot hl-dot-sage" data-color="sage" aria-label="青绿"></button>
+              <button type="button" class="hl-dot hl-dot-sky" data-color="sky" aria-label="晴蓝"></button>
+              <button type="button" class="hl-dot hl-dot-rose" data-color="rose" aria-label="绛红"></button>
+            </div>
+          </div>
+          <textarea id="para-note-input" class="ios-textarea" rows="3" placeholder="添加批注（留空则仅保存划线）"></textarea>
+          <div class="card-bottom-row">
+            <button type="button" class="ios-text-btn danger hidden" id="btn-para-delete-hl">移除划线</button>
+            <button type="button" class="ios-filled-btn sm" id="btn-para-save-hl">保存</button>
+          </div>
+        </div>
+
+        <!-- On-Device Translate -->
+        <div class="ios-group-card padded-card">
+          <div class="card-top-row">
+            <span class="card-section-title">端侧离线翻译</span>
+            <select id="para-translate-target" class="ios-inline-select" aria-label="目标语言">
+              <option value="zh-Hans">简体中文</option>
+              <option value="en">English</option>
+              <option value="ja">日本語</option>
+              <option value="ko">한국어</option>
+              <option value="fr">Français</option>
+              <option value="de">Deutsch</option>
+            </select>
+          </div>
+          <div class="card-bottom-row left">
+            <button type="button" class="ios-tinted-btn sm" id="btn-para-translate">翻译此段</button>
+            <button type="button" class="ios-text-btn hidden" id="btn-para-translate-to-note">填入批注</button>
+          </div>
+          <div id="para-translate-status" class="quiet-hint hidden"></div>
+          <div id="para-translate-result" class="result-prose hidden"></div>
+        </div>
+
+        <!-- Optional AI Explain -->
+        <div class="ios-group-card padded-card">
+          <div class="card-top-row">
+            <span class="card-section-title">AI 精读解析</span>
+            <button type="button" class="ios-tinted-btn sm" id="btn-para-ai-explain">解析此段</button>
+          </div>
+          <div id="para-ai-status" class="quiet-hint hidden"></div>
+          <div id="para-ai-result" class="result-prose hidden"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 4. AI Chapter Companion Sheet -->
+    <aside id="sheet-ai" class="bottom-sheet tall hidden" aria-label="AI 伴读">
+      <div class="sheet-grabber" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 class="sheet-title">AI 伴读</h2>
+        <button type="button" class="sheet-close-circle" data-close-sheet aria-label="关闭 AI 伴读">
+          <span class="ic ic-x"></span>
+        </button>
+      </div>
+      <div class="sheet-body">
+        <div class="ai-chapter-caption" id="ai-chapter-label"></div>
+
+        <div class="ios-group-card padded-card">
+          <div class="card-top-row">
+            <span class="card-section-title">本章精要</span>
+            <button type="button" class="ios-filled-btn sm" id="btn-ai-summarize">生成总结</button>
+          </div>
+          <div id="ai-summary-status" class="quiet-hint hidden"></div>
+          <div id="ai-summary-result" class="result-prose hidden"></div>
+        </div>
+
+        <div class="ios-group-card padded-card">
+          <div class="card-top-row">
+            <span class="card-section-title">提问本章</span>
+          </div>
+          <textarea id="ai-question-input" class="ios-textarea" rows="2" placeholder="输入关于本章内容的问题…"></textarea>
+          <div class="card-bottom-row">
+            <button type="button" class="ios-tinted-btn sm" id="btn-ai-ask">提问</button>
+          </div>
+          <div id="ai-qa-status" class="quiet-hint hidden"></div>
+          <div id="ai-qa-result" class="result-prose hidden"></div>
+        </div>
+
+        <p class="privacy-footnote">AI 伴读为可选能力，仅在你点击按钮时发送当前章节节选，总结结果会自动缓存于本地。</p>
+      </div>
+    </aside>
+
+    <!-- 5. In-Book Search Sheet -->
+    <aside id="sheet-search" class="bottom-sheet tall hidden" aria-label="书内搜索">
+      <div class="sheet-grabber" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 class="sheet-title">书内搜索</h2>
+        <button type="button" class="sheet-close-circle" data-close-sheet aria-label="关闭搜索">
+          <span class="ic ic-x"></span>
+        </button>
+      </div>
+      <div class="sheet-body">
+        <div class="search-action-row">
+          <div class="ios-search-field flex-1">
+            <span class="ic ic-search ios-search-icon"></span>
+            <input type="search" id="book-search-input" class="ios-search-input" placeholder="搜索全书关键词" autocomplete="off">
+          </div>
+          <button type="button" class="ios-filled-btn sm" id="btn-book-search-go">搜索</button>
+        </div>
+        <div id="book-search-meta" class="quiet-hint"></div>
+        <div id="book-search-results" class="search-results-list"></div>
+      </div>
+    </aside>
+
+    <!-- 6. Book Info & Custom Photo Cover Sheet -->
+    <aside id="sheet-book-edit" class="bottom-sheet tall hidden" aria-label="书籍信息">
+      <div class="sheet-grabber" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <button type="button" class="ios-text-btn" data-close-sheet>取消</button>
+        <h2 class="sheet-title">书籍信息</h2>
+        <button type="button" class="ios-text-btn accent bold" id="btn-save-book-edit">存储</button>
+      </div>
+      <div class="sheet-body">
+        <div class="edit-cover-hero">
+          <div id="edit-cover-preview" class="book-cover preview-cover"></div>
+          <div class="edit-cover-actions">
+            <button type="button" class="ios-tinted-btn sm" id="btn-pick-cover-photo">从相册选封面</button>
+            <button type="button" class="ios-text-btn hidden" id="btn-clear-cover-photo">移除相册封面</button>
+            <div class="cover-theme-dots" id="edit-cover-themes">
+              <button type="button" class="cover-dot cover-dot-cinnabar" data-cover-theme="cinnabar" aria-label="暖陶"></button>
+              <button type="button" class="cover-dot cover-dot-pine" data-cover-theme="pine" aria-label="灰松"></button>
+              <button type="button" class="cover-dot cover-dot-indigo" data-cover-theme="indigo" aria-label="雾蓝"></button>
+              <button type="button" class="cover-dot cover-dot-ochre" data-cover-theme="ochre" aria-label="麦沙"></button>
+              <button type="button" class="cover-dot cover-dot-plum" data-cover-theme="plum" aria-label="藕褐"></button>
+              <button type="button" class="cover-dot cover-dot-ink" data-cover-theme="ink" aria-label="石墨"></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ios-group-card">
+          <div class="ios-cell input-cell">
+            <label class="ios-cell-label fixed-w" for="edit-book-title">书名</label>
+            <input type="text" id="edit-book-title" class="ios-cell-input" placeholder="输入书名">
+          </div>
+          <div class="ios-cell input-cell">
+            <label class="ios-cell-label fixed-w" for="edit-book-author">作者</label>
+            <input type="text" id="edit-book-author" class="ios-cell-input" placeholder="选填">
+          </div>
+          <div class="ios-cell">
+            <span class="ios-cell-label">阅读状态</span>
+            <div class="ios-segmented mini" id="edit-book-status">
+              <button type="button" class="ios-seg-item" data-status="unread">未读</button>
+              <button type="button" class="ios-seg-item" data-status="reading">在读</button>
+              <button type="button" class="ios-seg-item" data-status="finished">读完</button>
+            </div>
+          </div>
+          <div class="ios-cell">
+            <span class="ios-cell-label">收藏本书</span>
+            <button type="button" class="ios-switch" id="edit-book-favorite" role="switch" aria-checked="false">
+              <span class="ios-switch-knob"></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="ios-group-card danger-card">
+          <button type="button" class="ios-cell clickable center-cell danger-text" id="btn-delete-book-ask">从书架移除本书</button>
+        </div>
+
+        <div id="delete-confirm-box" class="ios-confirm-box hidden">
+          <p class="confirm-text">移除后将同步清除本书的书签、划线笔记和缓存文件，此操作无法撤销。</p>
+          <div class="confirm-actions">
+            <button type="button" class="ios-text-btn" id="btn-delete-cancel">取消</button>
+            <button type="button" class="ios-danger-btn" id="btn-delete-confirm">确认移除</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 7. Quote Share Card Sheet -->
+    <aside id="sheet-quote-card" class="bottom-sheet tall hidden" aria-label="书摘卡片">
+      <div class="sheet-grabber" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 class="sheet-title">书摘卡片</h2>
+        <button type="button" class="sheet-close-circle" data-close-sheet aria-label="关闭书摘卡片">
+          <span class="ic ic-x"></span>
+        </button>
+      </div>
+      <div class="sheet-body center-body">
+        <div class="card-preview-frame">
+          <canvas id="quote-card-canvas" width="900" height="1200" class="quote-card-canvas"></canvas>
+        </div>
+        <div class="share-card-actions">
+          <button type="button" class="ios-tinted-btn" id="btn-share-quote-text">分享文字</button>
+          <button type="button" class="ios-filled-btn" id="btn-share-quote-image">分享图片卡片</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 8. Import Format Guide Sheet -->
+    <aside id="sheet-import" class="bottom-sheet hidden" aria-label="导入电子书">
+      <div class="sheet-grabber" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 class="sheet-title">导入电子书</h2>
+        <button type="button" class="sheet-close-circle" data-close-sheet aria-label="关闭导入提示">
+          <span class="ic ic-x"></span>
+        </button>
+      </div>
+      <div class="sheet-body">
+        <p class="import-lead">全部格式均在本地离线解析，无需联网。当前支持以下文件格式：</p>
+        <div class="ios-group-card format-guide-card">
+          <div class="format-row">
+            <span class="format-tag">EPUB</span>
+            <span class="format-desc">标准电子书，自动提取目录与内嵌封面（不支持 DRM 加密）</span>
+          </div>
+          <div class="format-row">
+            <span class="format-tag">TXT</span>
+            <span class="format-desc">纯文本小说，自动识别 UTF-8 / GBK 编码与智能分章</span>
+          </div>
+          <div class="format-row">
+            <span class="format-tag">DOCX</span>
+            <span class="format-desc">Word 文档，按标题层级自动生成目录与正文排版</span>
+          </div>
+          <div class="format-row">
+            <span class="format-tag">MD</span>
+            <span class="format-desc">Markdown 笔记或书稿，按一、二级标题自动分章</span>
+          </div>
+          <div class="format-row">
+            <span class="format-tag">HTML</span>
+            <span class="format-desc">离线网页长文（.html / .htm），自动提纯正文与目录</span>
+          </div>
+        </div>
+        <button type="button" class="ios-filled-btn full-width" id="btn-confirm-import-file">选择本地文件</button>
+      </div>
+    </aside>
+
+    <!-- 9. Custom Daily Goal Time Sheet -->
+    <aside id="sheet-daily-goal" class="bottom-sheet hidden" aria-label="自定义每日目标">
+      <div class="sheet-grabber" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <button type="button" class="ios-text-btn" data-close-sheet>取消</button>
+        <h2 class="sheet-title">每日阅读目标</h2>
+        <button type="button" class="ios-text-btn accent bold" id="btn-save-custom-goal">存储</button>
+      </div>
+      <div class="sheet-body">
+        <div class="ios-group-card padded-card goal-editor-card">
+          <div class="goal-editor-row">
+            <button type="button" class="goal-step-circle" id="btn-goal-minus" aria-label="减少 5 分钟">−5</button>
+            <div class="goal-input-wrap">
+              <input type="number" id="custom-goal-input" class="goal-num-input" min="1" max="600" inputmode="numeric" aria-label="每日目标分钟数">
+              <span class="goal-input-unit">分钟 / 天</span>
+            </div>
+            <button type="button" class="goal-step-circle" id="btn-goal-plus" aria-label="增加 5 分钟">+5</button>
+          </div>
+          <div class="goal-quick-grid" id="sheet-goal-presets">
+            <button type="button" class="mini-pill" data-sheet-goal="15">15 分钟</button>
+            <button type="button" class="mini-pill" data-sheet-goal="25">25 分钟</button>
+            <button type="button" class="mini-pill" data-sheet-goal="30">30 分钟</button>
+            <button type="button" class="mini-pill" data-sheet-goal="45">45 分钟</button>
+            <button type="button" class="mini-pill" data-sheet-goal="60">60 分钟</button>
+            <button type="button" class="mini-pill" data-sheet-goal="90">90 分钟</button>
+          </div>
+        </div>
+        <p class="privacy-footnote">可输入 1–600 之间的任意分钟数，今日阅读圆环与进度提示将实时同步。</p>
+      </div>
+    </aside>
+
+    <input type="file" id="fallback-file-input" class="hidden" accept=".txt,.md,.markdown,.epub,.docx,.html,.htm,text/plain,text/markdown,text/html,application/epub+zip,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+
+    <!-- Frosted Pill Toast -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="js/samples.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/parser.js"></script>
+  <script src="js/reader.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
