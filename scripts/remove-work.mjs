@@ -3,7 +3,7 @@
 // Usage: node scripts/remove-work.mjs --works="login/slug, login/other" --reason="test submission" [--dry-run]
 //        node scripts/remove-work.mjs --list
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const args = Object.fromEntries(process.argv.slice(2).map((arg) => {
@@ -34,6 +34,24 @@ for (const folder of folders) console.log(`remove ${folder}/`);
 if (args['dry-run'] === 'true') process.exit(0);
 
 execFileSync('git', ['rm', '-r', '-q', '--', ...folders], { stdio: 'inherit' });
+const cacheFile = 'translations/metadata.json';
+if (existsSync(cacheFile)) {
+  try {
+    const cache = JSON.parse(readFileSync(cacheFile, 'utf8'));
+    let pruned = false;
+    for (const folder of folders) {
+      const id = folder.slice('apps/'.length);
+      if (cache?.works && id in cache.works) {
+        delete cache.works[id];
+        pruned = true;
+      }
+    }
+    if (pruned) {
+      writeFileSync(cacheFile, JSON.stringify(cache, null, 2) + '\n');
+      execFileSync('git', ['add', cacheFile], { stdio: 'inherit' });
+    }
+  } catch {}
+}
 const reason = String(args.reason ?? '').trim();
 const subject = folders.length === 1 ? `Remove ${folders[0].slice('apps/'.length)}` : `Remove ${folders.length} works`;
 const body = [...(folders.length > 1 ? folders.map((folder) => `- ${folder}`) : []), ...(reason && reason !== 'true' ? [`Reason: ${reason}`] : [])];

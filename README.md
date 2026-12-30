@@ -35,13 +35,18 @@ apps/<login>/<name>/
   index.html, pocket.json, …   the work (browser-ready)
   pocket-runtime/bootstrap.js  SparkBuild browser runtime
   pocket.info.json             description and notes for the app
-  sparkbuild/app.json          gallery metadata (category: tools, life, learning, games, creative, finance, other)
+  sparkbuild/app.json          gallery metadata (category, language, languages)
   LICENSE.txt                  MIT, by the author
-scripts/                       checks and site build (Node, no dependencies)
+translations/metadata.json     optional maintainer-managed 7-language metadata cache
+scripts/                       checks, metadata translation, and site build (Node, no dependencies)
 site/                          gallery home page
 ```
 
-`index.json` on the site lists every work for apps and tools (`format: sparkbuild.gallery`).
+`index.json` on the site lists every work for apps and tools (`format: sparkbuild.gallery`), including `language`, `languages`, and localized `i18n` titles/descriptions across SparkBuild's 7 supported languages (`zh-Hans`, `zh-Hant`, `en`, `ja`, `ko`, `de`, `fr`).
+
+### Automatic metadata translation · 自动多语言简介
+
+When publishing `main`, `scripts/translate-metadata.mjs` caches and translates each work's `name` and `description` without touching author files under `apps/`. Configure either an OpenAI-compatible secret (`GALLERY_TRANSLATE_API_KEY`, optional variables `GALLERY_TRANSLATE_BASE_URL` and `GALLERY_TRANSLATE_MODEL`) or `GEMINI_API_KEY` (optional variable `GEMINI_TRANSLATE_MODEL`) in repository settings. If no key is configured, the workflow still builds cleanly using cached translations.
 
 ## Report a problem · 举报
 

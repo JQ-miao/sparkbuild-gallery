@@ -3,6 +3,7 @@
 // Rules mirror the SparkBuild app (RuntimeRules / AppSource.normalizing / GitHubSitePackage.galleryFiles).
 import { existsSync, lstatSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { SUPPORTED_LANGUAGES, normalizeLanguage } from './languages.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).map((arg) => {
   const [key, ...value] = arg.replace(/^--/, '').split('=');
@@ -157,6 +158,17 @@ function checkWork(key, dir) {
     } else if (!CATEGORIES.includes(metadata.category)) {
       problem(`${code('sparkbuild/app.json')} category must be one of ${CATEGORIES.map(code).join(', ')}.`);
     }
+    if (metadata.language !== undefined) {
+      if (typeof metadata.language !== 'string' || !normalizeLanguage(metadata.language)) {
+        problem(`${code('sparkbuild/app.json')} language must be one of ${SUPPORTED_LANGUAGES.map(code).join(', ')}.`);
+      }
+    }
+    if (metadata.languages !== undefined) {
+      if (!Array.isArray(metadata.languages) || metadata.languages.length === 0 ||
+          metadata.languages.some((item) => typeof item !== 'string' || !normalizeLanguage(item))) {
+        problem(`${code('sparkbuild/app.json')} languages must be a non-empty list of ${SUPPORTED_LANGUAGES.map(code).join(', ')}.`);
+      }
+    }
   }
 
   const license = texts.get('LICENSE.txt') ?? '';
@@ -180,7 +192,10 @@ function checkWork(key, dir) {
     ? ` · app only: ${metadata.nativeCapabilities.join(', ')}` : '';
   const name = metadata?.name ?? manifest?.app?.name ?? slug;
   const category = CATEGORIES.includes(metadata?.category) ? ` · ${metadata.category}` : '';
-  works.push(`- ${code(key)}: **${escapeMarkdown(name)}** v${escapeMarkdown(metadata?.version ?? '?')} by @${login}${category}${capabilities} · ${files.length} files, ${size(total)}`);
+  const langList = Array.isArray(metadata?.languages) ? metadata.languages.map(normalizeLanguage).filter(Boolean) : [];
+  const primaryLang = normalizeLanguage(metadata?.language) ?? langList[0] ?? null;
+  const langLabel = langList.length > 1 ? ` · multi (${[...new Set(langList)].join(', ')})` : (primaryLang ? ` · ${primaryLang}` : '');
+  works.push(`- ${code(key)}: **${escapeMarkdown(name)}** v${escapeMarkdown(metadata?.version ?? '?')} by @${login}${category}${langLabel}${capabilities} · ${files.length} files, ${size(total)}`);
 }
 
 function walk(dir, prefix, files, problem) {

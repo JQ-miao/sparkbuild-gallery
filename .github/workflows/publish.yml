@@ -31,12 +31,25 @@ jobs:
       - id: pages
         uses: actions/configure-pages@v5
 
+      - name: Translate metadata
+        env:
+          GALLERY_TRANSLATE_API_KEY: ${{ secrets.GALLERY_TRANSLATE_API_KEY }}
+          GALLERY_TRANSLATE_BASE_URL: ${{ vars.GALLERY_TRANSLATE_BASE_URL }}
+          GALLERY_TRANSLATE_MODEL: ${{ vars.GALLERY_TRANSLATE_MODEL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_TRANSLATE_MODEL: ${{ vars.GEMINI_TRANSLATE_MODEL }}
+        run: |
+          node scripts/translate-metadata.mjs \
+            --remote-cache="${{ steps.pages.outputs.base_url }}/translations.json" \
+            --out=translations-built.json
+
       - name: Build site
         run: |
           node scripts/build-site.mjs --out=_site \
             --base="${{ steps.pages.outputs.base_url }}/" \
             --repository="${{ github.server_url }}/${{ github.repository }}" \
-            --branch="${{ github.ref_name }}"
+            --branch="${{ github.ref_name }}" \
+            --translations=translations-built.json
 
       - uses: actions/upload-pages-artifact@v3
         with:
