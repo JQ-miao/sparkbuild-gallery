@@ -1,1 +1,0 @@
-{"app":{"description":"一台在手机上就能弹的钢琴。支持多点触控与滑奏，内置钢琴、电钢琴、管风琴三种音色，可切换八度、开启延音踏板、调节音量，并能录制自己的演奏再循环回放。","name":"钢琴"},"capabilities":{"optional":[],"required":[]},"format":"pocket.app","formatVersion":2,"runtime":{"allowsPageZoom":false,"entry":"index.html","sdkVersion":2}}

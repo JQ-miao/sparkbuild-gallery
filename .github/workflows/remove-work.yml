@@ -1,0 +1,60 @@
+name: Remove work
+
+# Only people with write access can run this. Inputs reach the script through env, never the shell.
+on:
+  workflow_dispatch:
+    inputs:
+      works:
+        description: 'Works to withdraw, e.g. "login/slug, login/other" (folders under apps/)'
+        required: true
+      reason:
+        description: Reason, recorded in the commit message
+        required: false
+        default: test submission
+      dry_run:
+        description: Only list what would be removed
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: remove-work
+  cancel-in-progress: false
+
+jobs:
+  remove:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Remove
+        env:
+          WORKS: ${{ inputs.works }}
+          REASON: ${{ inputs.reason }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          flags=()
+          if [ "$DRY_RUN" = "true" ]; then flags+=(--dry-run); fi
+          node scripts/remove-work.mjs --works="$WORKS" --reason="$REASON" "${flags[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Push and republish
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          git push origin "HEAD:$BRANCH"
+          # Pushes made with GITHUB_TOKEN don't trigger other workflows; dispatch is the exception.
+          gh workflow run publish.yml --ref "$BRANCH"

@@ -3,6 +3,7 @@
 // Rules mirror the SparkBuild app (RuntimeRules / AppSource.normalizing / GitHubSitePackage.galleryFiles).
 import { existsSync, lstatSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { SUPPORTED_LANGUAGES, normalizeLanguage } from './languages.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).map((arg) => {
   const [key, ...value] = arg.replace(/^--/, '').split('=');
@@ -23,6 +24,7 @@ const BINARY_EXT = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'heic', 'heif', 'tiff',
 const HOST_FILES = new Set(['LICENSE.txt', 'pocket.info.json', 'pocket-runtime/bootstrap.js', 'sparkbuild/app.json']);
 const REQUIRED = ['index.html', 'pocket.json', 'pocket-runtime/bootstrap.js', 'LICENSE.txt', 'sparkbuild/app.json'];
 const SLUG = /^[A-Za-z0-9._-]{1,100}$/;
+const CATEGORIES = ['tools', 'life', 'learning', 'games', 'creative', 'finance', 'other', 'test'];
 const SOURCE_PATH = /^[A-Za-z0-9_./-]+$/;
 const SECRETS = [
   /sk-(?:ant-|proj-)?[A-Za-z0-9_-]{20,}/g,
@@ -151,6 +153,22 @@ function checkWork(key, dir) {
     if (String(metadata.author ?? '').toLowerCase() !== login) problem(`${code('sparkbuild/app.json')} names author ${code(metadata.author)}, but the folder belongs to ${code(login)}.`);
     if (metadata.slug !== slug) problem(`${code('sparkbuild/app.json')} names slug ${code(metadata.slug)}, but the folder is ${code(slug)}.`);
     if (!String(metadata.name ?? '').trim()) problem(`${code('sparkbuild/app.json')} needs a name.`);
+    if (metadata.category === undefined) {
+      warnings.push(`${code(key)}: no category; it will be listed under ${code('other')}.`);
+    } else if (!CATEGORIES.includes(metadata.category)) {
+      problem(`${code('sparkbuild/app.json')} category must be one of ${CATEGORIES.map(code).join(', ')}.`);
+    }
+    if (metadata.language !== undefined) {
+      if (typeof metadata.language !== 'string' || !normalizeLanguage(metadata.language)) {
+        problem(`${code('sparkbuild/app.json')} language must be one of ${SUPPORTED_LANGUAGES.map(code).join(', ')}.`);
+      }
+    }
+    if (metadata.languages !== undefined) {
+      if (!Array.isArray(metadata.languages) || metadata.languages.length === 0 ||
+          metadata.languages.some((item) => typeof item !== 'string' || !normalizeLanguage(item))) {
+        problem(`${code('sparkbuild/app.json')} languages must be a non-empty list of ${SUPPORTED_LANGUAGES.map(code).join(', ')}.`);
+      }
+    }
   }
 
   const license = texts.get('LICENSE.txt') ?? '';
@@ -173,7 +191,11 @@ function checkWork(key, dir) {
   const capabilities = Array.isArray(metadata?.nativeCapabilities) && metadata.nativeCapabilities.length
     ? ` · app only: ${metadata.nativeCapabilities.join(', ')}` : '';
   const name = metadata?.name ?? manifest?.app?.name ?? slug;
-  works.push(`- ${code(key)}: **${escapeMarkdown(name)}** v${escapeMarkdown(metadata?.version ?? '?')} by @${login}${capabilities} · ${files.length} files, ${size(total)}`);
+  const category = CATEGORIES.includes(metadata?.category) ? ` · ${metadata.category}` : '';
+  const langList = Array.isArray(metadata?.languages) ? metadata.languages.map(normalizeLanguage).filter(Boolean) : [];
+  const primaryLang = normalizeLanguage(metadata?.language) ?? langList[0] ?? null;
+  const langLabel = langList.length > 1 ? ` · multi (${[...new Set(langList)].join(', ')})` : (primaryLang ? ` · ${primaryLang}` : '');
+  works.push(`- ${code(key)}: **${escapeMarkdown(name)}** v${escapeMarkdown(metadata?.version ?? '?')} by @${login}${category}${langLabel}${capabilities} · ${files.length} files, ${size(total)}`);
 }
 
 function walk(dir, prefix, files, problem) {
